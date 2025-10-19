@@ -43,8 +43,13 @@ test_that("loo_flocker_onefit works correctly", {
   # check model naming
   suppressWarnings(test_compare <- loo_compare_flocker(list(example_flocker_model_single, example_flocker_model_single), 
                                       model_names = c("m1", "m2"), thin = 2))
-  expect_identical(row.names(test_compare), c("m1", "m2"))
-  
-  # check test output identical
-  expect_equal(test_compare[1, ], test_compare[2, ], check.attributes = FALSE)
+  if (is.data.frame(test_compare)) {
+    expect_identical(test_compare$model, c("m1", "m2"))
+    expect_equal(test_compare[1, c("elpd_diff", "se_diff")], 
+                 test_compare[2, c("elpd_diff", "se_diff")], 
+                 check.attributes = FALSE)
+  } else {
+    expect_identical(row.names(test_compare), c("m1", "m2"))
+    expect_true(all(apply(test_compare, 2, diff) == 0))
+  }
 })
